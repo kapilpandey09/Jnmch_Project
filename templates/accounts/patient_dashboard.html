@@ -1,0 +1,34 @@
+<!-- templates/accounts/patient_dashboard.html -->
+{% extends "base.html" %}
+{% block title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+<h2>My Reports</h2>
+<div id="reports-list">Loading reports…</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadReports(){
+  const token = getAccessToken();
+  if(!token){ showAlert('Not logged in','warning'); window.location.href='/accounts/patient-request-otp/'; return; }
+  const res = await fetch('/api/reports/my-reports/', {
+    headers: { 'Authorization': 'Bearer ' + token }
+  });
+  if (!res.ok) { showAlert('Failed to load reports','danger'); return; }
+  const list = await res.json();
+  if (list.length === 0) { document.getElementById('reports-list').innerHTML = '<p>No reports yet.</p>'; return; }
+  const html = list.map(r=>`
+    <div class="card mb-2">
+      <div class="card-body">
+        <h5>${r.test_name} <small class="text-muted">(${r.status})</small></h5>
+        <p>${r.result_summary || ''}</p>
+        ${r.status === 'downloadable' ? `<a class="btn btn-sm btn-primary" href="${r.file}" target="_blank">Download</a>` : ''}
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('reports-list').innerHTML = html;
+}
+loadReports();
+</script>
+{% endblock %}

@@ -1,0 +1,43 @@
+<!-- templates/reports/report_list.html -->
+{% extends "base.html" %}
+{% block title %}Reports (All){% endblock %}
+
+{% block content %}
+<h2>All Reports</h2>
+<div id="reports"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadAll() {
+  const token = getAccessToken();
+  if(!token){ showAlert('Not logged in','warning'); return; }
+  const res = await fetch('/api/reports/my-reports/', {
+    headers: { 'Authorization': 'Bearer ' + token }
+  });
+  const data = await res.json();
+  if(!res.ok) { showAlert(JSON.stringify(data),'danger'); return; }
+  const html = data.map(r=>`
+    <div class="card mb-2">
+      <div class="card-body">
+        <h5>${r.test_name} <small>${r.status}</small></h5>
+        <p>${r.result_summary||''}</p>
+        ${r.status==='pending'?`<button data-id="${r.report_id}" class="btn btn-sm btn-success mark">Mark downloadable</button>`:''}
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('reports').innerHTML = html;
+  document.querySelectorAll('.mark').forEach(btn=>{
+    btn.addEventListener('click', async ev=>{
+      const id = btn.dataset.id;
+      const res = await fetch(`/api/reports/${id}/mark-downloadable/`, {
+        method: 'POST',
+        headers: {'Authorization':'Bearer '+getAccessToken()}
+      });
+      if(res.ok) { showAlert('Marked downloadable','success'); loadAll(); } else { showAlert('Failed','danger'); }
+    });
+  });
+}
+loadAll();
+</script>
+{% endblock %}

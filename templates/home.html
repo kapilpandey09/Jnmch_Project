@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}JNMCH Portal{% endblock %}
+
+{% block content %}
+<div class="text-center">
+  <h1 class="mb-4">JNMCH Online Test Report Portal</h1>
+  <p class="lead">
+    Access medical test reports securely and quickly
+  </p>
+
+  <div class="d-grid gap-3 col-6 mx-auto mt-4">
+    <a href="/accounts/staff-login/" class="btn btn-primary btn-lg">
+      Doctor / Lab Technician Login
+    </a>
+
+    <a href="/accounts/patient-request-otp/" class="btn btn-success btn-lg">
+      Patient Login (OTP)
+    </a>
+
+    <a href="/reports/my-reports/" class="btn btn-outline-secondary btn-lg">
+      View My Reports
+    </a>
+  </div>
+</div>
+{% endblock %}
